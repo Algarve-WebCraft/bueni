@@ -1,0 +1,529 @@
+---
+import { Image } from "astro:assets";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Hero from "../Hero.astro";
+import Weave from "../Weave.astro";
+import TodayLine from "../TodayLine.astro";
+import { getLocale, getLocalizedPath, useTranslations } from "@i18n/utils";
+import { business } from "../../data/business.js";
+import { hours, openingHoursSpecification } from "../../data/hours.js";
+import heroImage from "../../assets/images/home-bg.jpg";
+import flamesImage from "../../assets/images/gallery/9.jpeg";
+import grillImage from "../../assets/images/gallery/20.jpeg";
+import steakBoard from "../../assets/images/15.jpeg";
+import octopusBoard from "../../assets/images/gallery/2.jpeg";
+import mixedGrillBoard from "../../assets/images/gallery/4.jpeg";
+import roomImage from "../../assets/images/image7.jpeg";
+import carvingImage from "../../assets/images/image28.jpeg";
+import guestsImage from "../../assets/images/444.jpeg";
+import dinersImage from "../../assets/images/12.jpeg";
+
+const { copy } = Astro.props;
+const locale = getLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+
+const hearthPrints = [
+  { key: "flames", src: flamesImage, alt: copy.fire.alts.flames, width: 720 },
+  { key: "grill", src: grillImage, alt: copy.fire.alts.grill, width: 560 },
+  { key: "steak", src: steakBoard, alt: copy.fire.alts.steak, width: 400 },
+  { key: "octopus", src: octopusBoard, alt: copy.fire.alts.octopus, width: 400 },
+  { key: "mixed-grill", src: mixedGrillBoard, alt: copy.fire.alts.mixedGrill, width: 400 },
+];
+
+const moments = [
+  { src: carvingImage, alt: copy.moments.alts.carving, key: "carving", ratio: "4 / 3" },
+  { src: dinersImage, alt: copy.moments.alts.diners, key: "diners", ratio: "3 / 4" },
+  { src: roomImage, alt: copy.moments.alts.room, key: "room", ratio: "3 / 4" },
+  { src: guestsImage, alt: copy.moments.alts.guests, key: "guests", ratio: "3 / 4" },
+];
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "Restaurant",
+  name: business.name,
+  telephone: "+351282113593",
+  email: business.email,
+  servesCuisine: "Mediterranean",
+  openingHoursSpecification,
+  image: new URL("/assets/logos/og-logo.webp", Astro.site ?? Astro.url).href,
+  sameAs: Object.values(business.socials),
+};
+---
+
+<BaseLayout
+  bodyClass="home"
+  pageTitle={copy.meta.title}
+  pageDescription={copy.meta.description}
+  structuredData={structuredData}
+>
+  <Hero image={heroImage} variant="home" logoAlt={copy.hero.logoAlt} />
+
+  <section id="skip-link" class="fire-section" aria-labelledby="fire-heading">
+    <div class="fire__text-container" data-animate-group data-animate-start="top 85%" data-animate-stagger="0.12">
+      <h2 id="fire-heading" class="cmp-main-heading" data-animate="fade-in">
+        {copy.fire.heading}
+      </h2>
+      <p data-animate="fade-in">{copy.fire.paragraphs[0]}</p>
+      <p data-animate="fade-in">{copy.fire.paragraphs[1]}</p>
+      <a class="cmp-main-btn" href={getLocalizedPath(locale, "history")} data-animate="fade-in">
+        {copy.fire.button}
+      </a>
+    </div>
+
+    <div class="fire__hearth-container cmp-charcoal-surface" data-fire-hearth>
+      <Weave id="weave-fire" class="fire__weave" />
+
+      <div class="fire__prints-container">
+        {hearthPrints.map((print) => (
+          <div class={`fire__print-block fire__print-block--${print.key}`} data-fire-print>
+            <figure class="cmp-print">
+              <Image
+                src={print.src}
+                alt={print.alt}
+                format="webp"
+                layout="constrained"
+                width={print.width}
+                sizes={print.width === 400 ? "11rem" : "(width >= 64rem) 24rem, 55vw"}
+              />
+            </figure>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="moments-section cmp-main-section" aria-labelledby="moments-heading">
+    <div class="wrapper moments__grid">
+      <div class="moments__text-container" data-animate-group data-animate-start="top 85%" data-animate-stagger="0.12">
+        <h2 id="moments-heading" class="cmp-main-heading" data-animate="fade-in">
+          {copy.moments.heading}
+        </h2>
+        <p data-animate="fade-in">{copy.moments.text}</p>
+        <a class="cmp-main-btn" href={getLocalizedPath(locale, "gallery")} data-animate="fade-in">
+          {copy.moments.button}
+        </a>
+      </div>
+
+      <div
+        class="moments__photos-container"
+        data-animate-group
+        data-animate-start="top 85%"
+        data-animate-stagger="0.15"
+      >
+        {moments.map((photo) => (
+          <figure class={`moments__photo-block moments__photo-block--${photo.key} cmp-print`} data-animate="fade-in">
+            <Image
+              src={photo.src}
+              alt={photo.alt}
+              format="webp"
+              layout="constrained"
+              width={560}
+              sizes="(width >= 64rem) 25vw, (width > 47.5rem) 32vw, 64vw"
+              style={`aspect-ratio: ${photo.ratio}`}
+            />
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="open-section" aria-labelledby="open-heading">
+    <div class="wrapper open__content-container" data-animate-group data-animate-start="top 85%">
+      <h2 id="open-heading" data-animate="fade-in">
+        {copy.open.heading}
+      </h2>
+      <ol class="open__week-container" aria-hidden="true">
+        {hours.map((day) => (
+          <li class:list={["open__day-block", { "is-closed": day.open === null }]} data-day-index={day.dayIndex}>
+            <span class="open__coal" />
+            {t(`hours.${day.key}Short`)}
+          </li>
+        ))}
+      </ol>
+      <p class="open__sentence">{copy.open.sentence}</p>
+      <TodayLine class="open__today" />
+      <div class="open__buttons-container">
+        <a class="cmp-main-btn" href={business.phoneHref}>
+          {copy.open.callButton} {business.phone}
+        </a>
+        <a class="cmp-main-btn open__outline-btn" href={getLocalizedPath(locale, "contact")}>
+          {copy.open.hoursButton}
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    import "@scripts/fireToTable.js";
+  </script>
+
+  <script>
+    import { gsapOpeningHomeAnimations } from "@scripts/gsapHomeAnimations.js";
+
+    document.addEventListener("astro:page-load", () => {
+      gsapOpeningHomeAnimations();
+    });
+  </script>
+</BaseLayout>
+
+<style>
+  .fire-section {
+    display: grid;
+
+    @media (width >= 64rem) {
+      grid-template-columns: 5fr 7fr;
+    }
+
+    .fire__text-container {
+      padding: clamp(4rem, 10vw, 6rem) clamp(1rem, 3.5vw, 3rem) 3rem;
+
+      @media (width >= 64rem) {
+        align-self: center;
+        padding: 5rem clamp(2rem, 4vw, 4.5rem) 5rem max(clamp(1rem, 3.5vw, 3rem), calc((100vw - 87.25rem) / 2));
+      }
+
+      h2 {
+        margin-bottom: 1.75rem;
+      }
+
+      p {
+        max-width: 60ch;
+
+        & + p {
+          margin-top: 1.25rem;
+        }
+      }
+
+      a {
+        margin-top: 2.25rem;
+      }
+    }
+
+    .fire__hearth-container {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      padding: 2.5rem 1rem 2rem;
+      background-image: var(--grain-light), radial-gradient(60% 35% at 50% 100%, rgb(110 52 24 / 0.55), transparent);
+
+      @media (width > 47.5rem) {
+        padding-inline: 2rem;
+      }
+
+      @media (width >= 64rem) {
+        padding: clamp(3rem, 5vw, 5.5rem) clamp(2rem, 4vw, 4.5rem) clamp(2.5rem, 4vw, 4rem);
+      }
+
+      .fire__weave {
+        position: absolute;
+        inset: auto 0 0;
+        height: 16%;
+        z-index: -1;
+        color: var(--clr-ash-20);
+        opacity: 0.07;
+      }
+    }
+
+    .fire__prints-container {
+      position: relative;
+      width: min(100%, 44rem);
+      aspect-ratio: 100 / 110;
+      margin-inline: auto;
+    }
+
+    .fire__print-block {
+      position: absolute;
+
+      .cmp-print {
+        border-color: var(--clr-ash-20);
+        box-shadow:
+          0 1px 2px rgb(0 0 0 / 0.45),
+          0 14px 24px -8px rgb(0 0 0 / 0.6),
+          0 40px 60px -22px rgb(0 0 0 / 0.75),
+          0 18px 44px -20px rgb(212 105 44 / 0.4);
+      }
+
+      img {
+        aspect-ratio: 4 / 5;
+      }
+
+      &.fire__print-block--flames {
+        top: 2%;
+        left: 4%;
+        width: 54%;
+
+        .cmp-print {
+          rotate: -2deg;
+        }
+
+        img {
+          aspect-ratio: 2 / 3;
+          object-position: 50% 60%;
+        }
+      }
+
+      &.fire__print-block--grill {
+        top: 26%;
+        right: 3%;
+        width: 40%;
+
+        .cmp-print {
+          rotate: 1.5deg;
+        }
+
+        img {
+          aspect-ratio: 3 / 4;
+        }
+      }
+
+      &.fire__print-block--steak {
+        top: 66%;
+        left: 10%;
+        width: 24%;
+
+        .cmp-print {
+          rotate: -4deg;
+        }
+      }
+
+      &.fire__print-block--octopus {
+        top: 70%;
+        left: 37%;
+        width: 24%;
+
+        .cmp-print {
+          rotate: 1deg;
+        }
+      }
+
+      &.fire__print-block--mixed-grill {
+        top: 65%;
+        left: 63%;
+        width: 24%;
+
+        .cmp-print {
+          rotate: 4deg;
+        }
+      }
+    }
+  }
+
+  .moments-section {
+    .moments__grid {
+      display: grid;
+      gap: 3rem;
+
+      @media (width > 47.5rem) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        align-items: center;
+        gap: 1.5rem;
+      }
+    }
+
+    .moments__text-container {
+      @media (width > 47.5rem) {
+        grid-column: 8 / 13;
+        grid-row: 1;
+      }
+
+      @media (width >= 64rem) {
+        grid-column: 9 / 13;
+      }
+
+      p {
+        max-width: 60ch;
+
+        @media (width > 47.5rem) {
+          max-width: 38ch;
+        }
+      }
+
+      a {
+        margin-top: 1.75rem;
+      }
+    }
+
+    .moments__photos-container {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+
+      @media (width > 47.5rem) {
+        position: relative;
+        display: block;
+        grid-column: 1 / 8;
+        grid-row: 1;
+        aspect-ratio: 740 / 730;
+      }
+    }
+
+    .moments__photo-block {
+      @media (width > 47.5rem) {
+        position: absolute;
+      }
+
+      &.moments__photo-block--carving {
+        width: 100%;
+        z-index: 1;
+
+        @media (width > 47.5rem) {
+          top: 0;
+          left: 0;
+          width: 54%;
+        }
+      }
+
+      &.moments__photo-block--room {
+        order: 1;
+        width: 56%;
+        margin-top: 1rem;
+        z-index: 1;
+
+        @media (width > 47.5rem) {
+          top: 34.2%;
+          left: 11%;
+          width: 38%;
+          margin-top: 0;
+          z-index: 2;
+        }
+      }
+
+      &.moments__photo-block--diners {
+        order: 2;
+        width: 48%;
+        margin: 4rem 0 0 -5%;
+        z-index: 2;
+
+        @media (width > 47.5rem) {
+          top: 6.6%;
+          right: 0;
+          width: 35%;
+          margin: 0;
+          z-index: 1;
+        }
+      }
+
+      &.moments__photo-block--guests {
+        order: 3;
+        width: 64%;
+        margin: -2rem 0 0 auto;
+        z-index: 3;
+
+        @media (width > 47.5rem) {
+          top: 45.2%;
+          left: 59.5%;
+          width: 40.5%;
+          margin: 0;
+        }
+      }
+
+      &.moments__photo-block--room,
+      &.moments__photo-block--diners,
+      &.moments__photo-block--guests {
+        box-shadow:
+          var(--box-shadow-10),
+          0 10px 20px -6px rgb(30 26 23 / 0.25);
+      }
+    }
+  }
+
+  .open-section {
+    padding-block: clamp(3rem, 6vw, 5rem) 6rem;
+
+    .open__content-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    h2 {
+      font-family: var(--ff-cinzel);
+      font-size: clamp(var(--fs-36), 3.5vw + 0.5rem, var(--fs-56));
+      font-weight: var(--fw-medium);
+      line-height: var(--lh-100);
+      color: var(--clr-cobalt-20);
+    }
+
+    .open__week-container {
+      display: flex;
+      gap: 0.625rem;
+      margin-top: clamp(2rem, 4vw, 3rem);
+      font-family: var(--ff-cinzel);
+      font-size: var(--fs-14);
+      font-weight: var(--fw-semibold);
+      letter-spacing: var(--ls-pos-4);
+    }
+
+    .open__day-block {
+      display: grid;
+      justify-items: center;
+      gap: 0.75rem;
+      width: clamp(2.5rem, 5vw, 5rem);
+
+      &.is-closed {
+        color: var(--clr-smoke-10);
+
+        .open__coal {
+          background: none;
+          box-shadow: inset 0 0 0 1px rgb(30 26 23 / 0.2);
+        }
+      }
+
+      &.is-today:not(.is-closed) {
+        color: var(--clr-cobalt-20);
+
+        .open__coal {
+          background: linear-gradient(90deg, var(--clr-ember-10), var(--clr-ember-20));
+          box-shadow: 0 0 24px 2px rgb(212 105 44 / 0.45);
+        }
+      }
+    }
+
+    .open__coal {
+      width: 100%;
+      height: 0.875rem;
+      border-radius: 2px;
+      background-color: var(--clr-charcoal-10);
+      background-image: var(--grain-light), linear-gradient(to bottom, var(--clr-charcoal-20), var(--clr-charcoal-10));
+      box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.06),
+        0 6px 12px -6px rgb(30 26 23 / 0.3);
+    }
+
+    .open__sentence {
+      max-width: 52ch;
+      margin-top: 2rem;
+    }
+
+    .open__today {
+      margin-top: 1rem;
+      font-style: italic;
+    }
+
+    .open__buttons-container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1rem;
+      margin-top: 2.25rem;
+    }
+
+    .open__outline-btn {
+      background-color: transparent;
+      color: var(--clr-cobalt-20);
+
+      &:hover {
+        color: var(--clr-ash-20);
+      }
+
+      &:visited {
+        color: var(--clr-cobalt-20);
+      }
+
+      &:visited:hover {
+        color: var(--clr-ash-20);
+      }
+    }
+  }
+</style>

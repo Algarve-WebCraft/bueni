@@ -1,0 +1,46 @@
+---
+import History from "../components/pages/History.astro";
+
+const copy = {
+  meta: {
+    title: "History | Bueni Restaurant",
+    description:
+      "Learn about the journey behind Bueni, from roots in Moldova to a welcoming dining destination in Lagos.",
+  },
+  hero: { title: "History" },
+  heading: "From Humble Beginnings",
+  places: { moldova: "Moldova", timisoara: "Timișoara", venice: "Venice", lagos: "Lagos" },
+  chapters: {
+    moldova: {
+      body: "Originally from Moldova, Sergiu Bucsa realized early on that he wasn't going to stay in his native country forever.",
+      quote: "“Moldova is my root, but from an early age I felt I needed to seek different horizons.”",
+    },
+    timisoara: {
+      body: "His first stop was Timișoara, Romania, where he enrolled in an art course. His passion for creation and aesthetics marked this period, but Sergiu soon realized that academic life would have to be balanced with work to guarantee an income. That's how he started working in markets and small businesses related to gastronomy.",
+      quote: "“It was my first real contact with the restaurant business. At the time, it was just a way to survive.”",
+    },
+    venice: {
+      body: "Later, fate led Sergiu Bucsa to Italy, choosing Venice as the starting point for a new chapter. With its unique and demanding atmosphere, Venice was both a stage for opportunities and tough trials.",
+      quote:
+        "“At the time, I applied to the IUAV – University Institute of Architecture of Venice, one of the most prestigious in the world.”",
+    },
+    lagos: {
+      quote:
+        "“With a career marked by resilience, Sergiu Bucsa, originally from Moldova, found the ideal setting in Portugal to bring his projects to life. After the success of Latitude, he launched Bueni in Lagos, a restaurant that values local products, combines tradition with innovation, and transforms each meal into a shared experience, reflecting his own life journey.”",
+      source: "Revista Business Portugal",
+    },
+  },
+  article: {
+    alt: "The Revista Business Portugal article about Bueni",
+    textBefore: "Recognized by Revista Business Portugal in the article ",
+    title: "Restaurante Bueni: Da Moldávia para Portugal",
+    textAfter:
+      ", as part of their Algarve 360º series. It tells the story of founder Sergiu Bucsa and the journey that brought him from Moldova, through Romania and Italy, to finally settling in Lagos. It explores the experiences, values, and passion that helped shape Bueni, highlighting a commitment to quality ingredients and a dining experience built around family, tradition, and hospitality.",
+    button: "Read the full article",
+    newTab: "(opens in a new tab)",
+    href: "https://revistabusinessportugal.pt/restaurante-bueni-da-moldavia-para-portugal/",
+  },
+};
+---
+
+<History copy={copy} />

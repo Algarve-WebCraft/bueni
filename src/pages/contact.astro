@@ -1,0 +1,25 @@
+---
+import Contact from "../components/pages/Contact.astro";
+
+const copy = {
+  meta: {
+    title: "Contact | Bueni Restaurant",
+    description:
+      "Get in touch with Bueni in Lagos. Find our location, contact details, and information to plan your visit.",
+  },
+  hero: { title: "Contact" },
+  hoursHeading: "Opening hours",
+  hoursSentence:
+    "Monday and Sunday from midday, Tuesday and Thursday to Saturday from 4pm, always until midnight. We're closed on Wednesdays.",
+  contactHeading: "Contact us",
+  mapLabel: "Map",
+  mapTitle: "Bueni on Google Maps",
+  mapEmbed:
+    "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3182.1485282086314!2d-8.676565024531211!3d37.101581772162696!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd1b31f64000d97d%3A0x6f72ec57ad5bdc2a!2sBUeNI%20Restaurante!5e0!3m2!1sen!2spt!4v1766261909108!5m2!1sen!2spt",
+  mapLink: "https://www.google.com/maps/search/?api=1&query=BUeNI%20Restaurante%2C%20Lagos",
+  mapLinkText: "Open in Google Maps",
+  newTab: "(opens in a new tab)",
+};
+---
+
+<Contact copy={copy} />

@@ -1,0 +1,47 @@
+---
+import Home from "../components/pages/Home.astro";
+
+const copy = {
+  meta: {
+    title: "Bueni Restaurant | Authentic Mediterranean Dining in Lagos",
+    description:
+      "Welcome to Bueni, where innovation meets tradition. Enjoy thoughtfully crafted dishes, refined flavours, and a memorable dining experience in an elegant setting.",
+  },
+  hero: { logoAlt: "Bueni, Lagos" },
+  fire: {
+    heading: "Where innovation meets tradition",
+    paragraphs: [
+      "At the heart of every dish is a respect for time-honored techniques, paired with a curiosity for new ideas. Our kitchen draws inspiration from the past while embracing fresh influences, bringing together classic foundations and thoughtful creativity. Each plate is crafted with care, resulting in food that feels familiar, refined, and quietly distinctive.",
+      "We cook with intention, letting tradition set the pace while modern influences guide the direction. Time-tested methods form the foundation, while contemporary influences add nuance and depth. The result is food that feels familiar yet surprising, crafted to be enjoyed slowly and remembered long after.",
+    ],
+    button: "Our history",
+    alts: {
+      flames: "Meat being turned over the flames",
+      grill: "Meat on the wood-fired grill over glowing coals",
+      steak: "Sliced steak on a wooden board",
+      octopus: "Grilled octopus with peppers and salad",
+      mixedGrill: "Mixed grill on a round board",
+    },
+  },
+  moments: {
+    heading: "Moments shared together",
+    text: "A look inside the space, and the details that shape the food and experience. Our gallery captures the atmosphere of the restaurant and our dishes, as they are meant to be enjoyed, offering a sense of the setting and the moments shared around the table.",
+    button: "See the gallery",
+    alts: {
+      carving: "Carving meat at the boards",
+      diners: "Diners under a lamp, in black and white",
+      room: "The dining room with the window into the kitchen",
+      guests: "Guests at dinner in the red room",
+    },
+  },
+  open: {
+    heading: "Open six days a week",
+    sentence:
+      "Monday and Sunday from midday, Tuesday and Thursday to Saturday from 4pm, always until midnight. We're closed on Wednesdays.",
+    callButton: "Call",
+    hoursButton: "Hours and map",
+  },
+};
+---
+
+<Home copy={copy} />

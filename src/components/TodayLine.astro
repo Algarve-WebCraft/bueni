@@ -1,0 +1,69 @@
+---
+import { getLocale, useTranslations } from "@i18n/utils";
+import { hours } from "../data/hours.js";
+
+const { class: className } = Astro.props;
+const t = useTranslations(getLocale(Astro.currentLocale));
+const hasFallback = Astro.slots.has("default");
+
+const strings = {
+  openNow: t("today.openNow"),
+  closedToday: t("today.closedWednesday"),
+  openFrom: { 720: t("today.openFromMidday"), 960: t("today.openFrom4pm") },
+  closedTonight: { 720: t("today.closedTonightMidday"), 960: t("today.closedTonight4pm") },
+};
+const days = hours.map(({ dayIndex, open, close }) => ({ dayIndex, open, close }));
+---
+
+<p
+  class:list={["today-line", className]}
+  data-today-line
+  data-strings={JSON.stringify(strings)}
+  data-hours={JSON.stringify(days)}
+  hidden={!hasFallback}
+>
+  <span class="today-line__coal" aria-hidden="true"></span>
+  <span class="today-line__text">
+    <slot />
+  </span>
+</p>
+
+<script>
+  import "@scripts/todayLine.js";
+</script>
+
+<style>
+  .today-line {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    font-size: var(--fs-20);
+    line-height: var(--lh-135);
+
+    &[hidden] {
+      display: none;
+    }
+
+    &:not(.is-ready) .today-line__coal {
+      display: none;
+    }
+
+    .today-line__coal {
+      flex: none;
+      width: 0.8rem;
+      height: 0.8rem;
+      border-radius: 50%;
+      background-color: var(--clr-charcoal-10);
+      background-image: var(--grain-light);
+      box-shadow: inset 0 0 0 1px rgb(235 230 222 / 0.08);
+      translate: 0 0.05em;
+    }
+
+    &.is-lit .today-line__coal {
+      background: radial-gradient(circle at 50% 60%, var(--clr-ember-20), var(--clr-ember-10));
+      box-shadow:
+        0 0 0.5rem rgb(212 105 44 / 0.6),
+        0 0 1.25rem rgb(212 105 44 / 0.3);
+    }
+  }
+</style>

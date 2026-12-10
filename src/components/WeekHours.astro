@@ -1,0 +1,162 @@
+---
+import { getLocale, useTranslations } from "@i18n/utils";
+import { hours, formatTime } from "../data/hours.js";
+
+const t = useTranslations(getLocale(Astro.currentLocale));
+const trackStart = 720;
+const trackLength = 720;
+const axisLabels = ["12:00", "16:00", "20:00", "24:00"];
+
+const days = hours.map((day) => ({
+  ...day,
+  label: t(`hours.${day.key}`),
+  time: day.open === null ? t("hours.closed") : `${formatTime(day.open)} – ${formatTime(day.close)}`,
+  start: day.open === null ? 0 : ((day.open - trackStart) / trackLength) * 100,
+  end: day.open === null ? 0 : ((day.close - trackStart) / trackLength) * 100,
+}));
+---
+
+<div class="week-hours">
+  <ul>
+    {days.map((day) => (
+      <li class:list={["week-hours__row", { "is-closed": day.open === null }]} data-day-index={day.dayIndex}>
+        <span class="week-hours__day">{day.label}</span>
+        <span class="week-hours__time">
+          {day.time}
+          <span class="week-hours__today" data-today-label hidden>
+            {t("hours.today")}
+          </span>
+        </span>
+        <span class="week-hours__track" aria-hidden="true">
+          {day.open !== null && <span class="week-hours__bar" style={`--start: ${day.start}%; --end: ${day.end}%`} />}
+        </span>
+      </li>
+    ))}
+  </ul>
+
+  <div class="week-hours__axis" aria-hidden="true">
+    {axisLabels.map((label, index) => (
+      <span style={`--at: ${(index / (axisLabels.length - 1)) * 100}%`}>{label}</span>
+    ))}
+  </div>
+</div>
+
+<style>
+  .week-hours {
+    --tick: rgb(30 26 23 / 0.14);
+    --day-column: 8.5rem;
+    --time-column: 9.5rem;
+
+    ul {
+      display: grid;
+      gap: 0.25rem;
+    }
+
+    .week-hours__row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      grid-template-areas:
+        "day time"
+        "track track";
+      align-items: center;
+      gap: 0.4rem 1.25rem;
+      padding-block: 0.6rem;
+      border-bottom: 1px solid rgb(30 26 23 / 0.08);
+
+      @media (width > 40rem) {
+        grid-template-columns: var(--day-column) 1fr var(--time-column);
+        grid-template-areas: "day track time";
+      }
+
+      &.is-closed .week-hours__time {
+        color: var(--clr-smoke-10);
+      }
+
+      &.is-today {
+        .week-hours__day {
+          color: var(--clr-cobalt-20);
+          font-weight: var(--fw-semibold);
+        }
+
+        .week-hours__bar {
+          background: linear-gradient(to right, var(--clr-ember-10), var(--clr-ember-20));
+          box-shadow:
+            0 0 0.75rem rgb(212 105 44 / 0.45),
+            0 0 2rem rgb(212 105 44 / 0.2);
+        }
+      }
+    }
+
+    .week-hours__day {
+      grid-area: day;
+      font-family: var(--ff-cinzel);
+      font-weight: var(--fw-medium);
+      letter-spacing: var(--ls-pos-4);
+    }
+
+    .week-hours__time {
+      grid-area: time;
+      display: flex;
+      align-items: baseline;
+      justify-content: flex-end;
+      gap: 0.6rem;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .week-hours__today {
+      font-family: var(--ff-cinzel);
+      font-size: var(--fs-14);
+      font-weight: var(--fw-semibold);
+      color: var(--clr-cobalt-20);
+    }
+
+    .week-hours__track {
+      grid-area: track;
+      position: relative;
+      height: 1.5rem;
+      background-image:
+        linear-gradient(var(--tick), var(--tick)), linear-gradient(var(--tick), var(--tick)),
+        linear-gradient(var(--tick), var(--tick)), linear-gradient(var(--tick), var(--tick));
+      background-size: 1px 100%;
+      background-repeat: no-repeat;
+      background-position:
+        0% 0,
+        33.333% 0,
+        66.667% 0,
+        100% 0;
+    }
+
+    .week-hours__bar {
+      position: absolute;
+      top: 50%;
+      left: var(--start);
+      width: calc(var(--end) - var(--start));
+      height: 0.875rem;
+      translate: 0 -50%;
+      border-radius: 2px;
+      background-color: var(--clr-charcoal-10);
+      background-image: var(--grain-light), linear-gradient(to bottom, var(--clr-charcoal-20), var(--clr-charcoal-10));
+      box-shadow: inset 0 1px 0 rgb(235 230 222 / 0.1);
+    }
+
+    .week-hours__axis {
+      position: relative;
+      height: 1.5rem;
+      margin-top: 0.5rem;
+      font-size: var(--fs-14);
+      color: var(--clr-smoke-10);
+      font-variant-numeric: tabular-nums;
+
+      @media (width > 40rem) {
+        margin-inline: calc(var(--day-column) + 1.25rem) calc(var(--time-column) + 1.25rem);
+      }
+
+      span {
+        position: absolute;
+        left: var(--at);
+        translate: calc(var(--at) * -1) 0;
+      }
+    }
+  }
+</style>

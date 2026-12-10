@@ -1,0 +1,28 @@
+---
+import { Image, getImage } from "astro:assets";
+
+const { src, alt, sizes, ratio, width = 480, class: className, style, ...rest } = Astro.props;
+const fullWidth = Math.min(src.width, 1600);
+const full = await getImage({ src, width: fullWidth, format: "webp" });
+const fullHeight = Math.round((src.height / src.width) * fullWidth);
+---
+
+<a
+  class:list={["cmp-print", className]}
+  href={full.src}
+  style={style}
+  data-lightbox-tile
+  data-width={fullWidth}
+  data-height={fullHeight}
+  {...rest}
+>
+  <Image
+    src={src}
+    alt={alt}
+    format="webp"
+    layout="constrained"
+    width={Math.min(src.width, width)}
+    sizes={sizes}
+    style={ratio && `aspect-ratio: ${ratio}`}
+  />
+</a>

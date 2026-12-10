@@ -1,0 +1,465 @@
+---
+import { getLocale, getLocalizedPath, getCurrentPage, useTranslations } from "@i18n/utils";
+import { languages } from "@i18n/ui";
+import { business } from "../../data/business.js";
+import Weave from "../Weave.astro";
+import TodayLine from "../TodayLine.astro";
+import Socials from "../Socials.astro";
+
+const locale = getLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+const currentPage = getCurrentPage(locale, Astro.url.pathname);
+const hasLanguages = Object.keys(languages).length > 1;
+
+const navPages = ["home", "history", "gallery", "contact"];
+---
+
+<header id="header" class="header">
+  <a href="#skip-link" class="skip-to-content">
+    {t("header.skip")}
+  </a>
+
+  <button
+    class="header__hamburger-btn header__menu-btn"
+    type="button"
+    aria-controls="navigation"
+    aria-expanded="false"
+    aria-haspopup="dialog"
+    aria-label={t("header.menu")}
+  >
+    <span></span>
+    <span></span>
+  </button>
+
+  <dialog id="navigation" class="header__nav cmp-charcoal-surface" aria-label={t("header.nav")}>
+    <button class="header__close-btn header__menu-btn" type="button" aria-label={t("header.close")}>
+      <span></span>
+      <span></span>
+    </button>
+
+    <Weave id="weave-menu" class="header__weave" />
+
+    <div class="wrapper header__nav-container">
+      <nav aria-label={t("header.nav")}>
+        <ul class="header__links-container">
+          {navPages.map((page) => (
+            <li>
+              <a href={getLocalizedPath(locale, page)}>{t(`nav.${page}`)}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div class="header__details-container">
+        <img
+          class="header__logo"
+          src="/assets/logos/business-full-logo.webp"
+          alt=""
+          width="715"
+          height="825"
+          loading="lazy"
+        />
+
+        <a class="header__phone" href={business.phoneHref}>
+          {business.phone}
+        </a>
+        <a class="header__email" href={business.emailHref}>
+          {business.email}
+        </a>
+
+        <TodayLine class="header__today" />
+        <Socials />
+
+        {hasLanguages && (
+          <div class="header__languages-container" role="group" aria-label={t("header.languages")}>
+            {Object.entries(languages).map(([code, language]) => (
+              <a
+                href={getLocalizedPath(code, currentPage)}
+                lang={language.htmlLang}
+                aria-label={language.name}
+                aria-current={code === locale ? "true" : undefined}
+                title={language.name}
+              >
+                {language.label}
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  </dialog>
+</header>
+
+<style>
+  .header {
+    .header__menu-btn {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      z-index: 1000;
+      display: grid;
+      place-content: center;
+      gap: 6px;
+      width: 3rem;
+      height: 3rem;
+      padding: 0;
+      border: none;
+      border-radius: 2px;
+      background-color: var(--clr-charcoal-10);
+      background-image: var(--grain-light);
+      box-shadow:
+        0 0 0 1px rgb(235 230 222 / 0.22),
+        0 10px 24px -10px rgb(0 0 0 / 0.55);
+      cursor: pointer;
+      transition: box-shadow 0.3s ease;
+
+      @media (width > 47.5rem) {
+        top: 1.5rem;
+        right: 1.5rem;
+        width: 3.5rem;
+        height: 3.5rem;
+      }
+
+      @media (width > 80rem) {
+        top: 2rem;
+        right: 2rem;
+      }
+
+      &:hover {
+        box-shadow:
+          0 0 0 1px rgb(235 230 222 / 0.45),
+          0 10px 24px -10px rgb(0 0 0 / 0.55);
+      }
+
+      &:focus-visible {
+        outline-color: var(--clr-flame-10);
+        outline-offset: 3px;
+      }
+
+      span {
+        width: 22px;
+        height: 1.5px;
+        background-color: var(--clr-ash-20);
+      }
+    }
+
+    .header__close-btn {
+      span {
+        grid-area: 1 / 1;
+        rotate: 45deg;
+
+        &:last-child {
+          rotate: -45deg;
+        }
+      }
+    }
+  }
+
+  .header__nav {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    &::backdrop {
+      background: transparent;
+    }
+
+    &::after {
+      content: "";
+      position: fixed;
+      inset: auto 0 0;
+      height: 60%;
+      z-index: -1;
+      background: radial-gradient(ellipse 70% 60% at 50% 110%, rgb(110 52 24 / 0.55), transparent 75%);
+      pointer-events: none;
+    }
+
+    .header__weave {
+      position: fixed;
+      inset: auto 0 0;
+      height: 30%;
+      z-index: -1;
+      color: var(--clr-ash-20);
+      opacity: 0.07;
+      mask-image: linear-gradient(to top, black, transparent);
+    }
+
+    .header__nav-container {
+      position: relative;
+      display: grid;
+      align-content: start;
+      gap: 2.5rem;
+      min-height: 100%;
+      padding-block: 6rem 3rem;
+      padding-left: max(2.75rem, clamp(1rem, 3.5vw, 3rem));
+
+      @media (width >= 64rem) {
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-content: center;
+        align-items: center;
+        column-gap: 6rem;
+        max-width: calc(60rem + 2rem);
+        padding-block: 4rem;
+      }
+    }
+
+    .header__links-container {
+      display: grid;
+      justify-items: start;
+      gap: 0.6rem;
+
+      &:has(a:hover, a:focus-visible) a:not(:hover, :focus-visible) {
+        opacity: 0.45;
+      }
+
+      a {
+        position: relative;
+        display: inline-block;
+        font-family: var(--ff-cinzel);
+        font-size: clamp(var(--fs-28), 1.2vw + 1.4rem, var(--fs-44));
+        font-weight: var(--fw-medium);
+        line-height: 1.2;
+        letter-spacing: var(--ls-pos-4);
+        transition:
+          opacity 0.3s ease,
+          color 0.3s ease;
+
+        &:hover,
+        &:focus-visible,
+        &[aria-current="page"] {
+          color: var(--clr-flame-10);
+        }
+
+        &[aria-current="page"]::before {
+          content: "";
+          position: absolute;
+          top: 50%;
+          right: calc(100% + 0.5em);
+          translate: 0 -50%;
+          width: 0.6em;
+          height: 2px;
+          background-color: currentColor;
+        }
+      }
+    }
+
+    .header__details-container {
+      display: grid;
+      justify-items: start;
+      gap: 0.75rem;
+      padding-top: 2rem;
+      border-top: 1px solid rgb(235 230 222 / 0.14);
+
+      @media (width >= 64rem) {
+        padding-top: 0;
+        border-top: none;
+      }
+
+      .header__logo {
+        display: none;
+        width: 8rem;
+        margin-bottom: 1.25rem;
+        filter: drop-shadow(0 0 1px rgb(235 230 222 / 0.6)) drop-shadow(0 0 14px rgb(235 230 222 / 0.22));
+
+        @media (width >= 64rem) {
+          display: block;
+        }
+      }
+
+      .header__phone {
+        font-family: var(--ff-cinzel);
+        font-size: var(--fs-24);
+        font-weight: var(--fw-medium);
+      }
+
+      .header__phone:hover,
+      .header__email:hover {
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+      }
+
+      .header__today {
+        margin-block: 0.5rem;
+        font-size: var(--fs-18);
+      }
+    }
+
+    .header__languages-container {
+      display: flex;
+      gap: 0.75rem;
+      font-family: var(--ff-cinzel);
+      font-size: var(--fs-15);
+
+      a[aria-current] {
+        font-weight: var(--fw-semibold);
+        text-decoration: underline;
+        text-underline-offset: 0.3em;
+      }
+    }
+  }
+</style>
+
+<script>
+  const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let menuTimeline;
+
+  document.addEventListener("astro:page-load", () => {
+    updateActiveNavLink();
+    activateHamburgerMenu();
+  });
+
+  document.addEventListener("astro:before-swap", () => {
+    menuTimeline?.kill();
+    document.querySelector(".header__nav")?.close();
+    document.documentElement.classList.remove("no-scroll");
+  });
+
+  document.addEventListener(
+    "click",
+    (event) => {
+      const link = event.target.closest("a[href]");
+      if (!link || event.defaultPrevented || event.button !== 0) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if ((link.target && link.target !== "_self") || link.hasAttribute("download")) return;
+      if (link.classList.contains("skip-to-content")) return;
+
+      const url = new URL(link.href);
+      const isSamePage =
+        url.origin === window.location.origin &&
+        normalizePath(url.pathname) === normalizePath(window.location.pathname) &&
+        url.search === window.location.search;
+      if (!isSamePage) return;
+
+      const target = url.hash ? document.getElementById(decodeURIComponent(url.hash.slice(1))) : null;
+      if (url.hash && !target) return;
+
+      event.preventDefault();
+      closeMenu(true);
+
+      const behavior = reducedMotionQuery.matches ? "auto" : "smooth";
+
+      if (!target) {
+        window.scrollTo({ top: 0, behavior });
+        if (window.location.hash) history.replaceState(history.state, "", url.pathname + url.search);
+        return;
+      }
+
+      target.scrollIntoView({ behavior, block: "start" });
+      history.replaceState(history.state, "", url.hash);
+
+      if (behavior === "smooth") {
+        const settledTop =
+          (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) +
+          (parseFloat(getComputedStyle(target).scrollMarginTop) || 0);
+
+        window.addEventListener(
+          "scrollend",
+          () => {
+            const offset = target.getBoundingClientRect().top - settledTop;
+            if (Math.abs(offset) > 1 && Math.abs(offset) < 160) target.scrollIntoView({ behavior, block: "start" });
+          },
+          { once: true },
+        );
+      }
+
+      if (!target.matches("a[href], button, input, select, textarea, [tabindex]"))
+        target.setAttribute("tabindex", "-1");
+      target.focus({ preventScroll: true });
+    },
+    { capture: true },
+  );
+
+  function normalizePath(path) {
+    return path.replace(/\/+$/, "") || "/";
+  }
+
+  async function openMenu() {
+    const navBar = document.querySelector(".header__nav");
+    const hamburgerBtn = document.querySelector(".header__hamburger-btn");
+    if (navBar.open) return;
+
+    const { gsap } = await import("gsap");
+
+    menuTimeline?.kill();
+    navBar.showModal();
+    hamburgerBtn.setAttribute("aria-expanded", "true");
+    document.documentElement.classList.add("no-scroll");
+
+    menuTimeline = gsap.timeline().fromTo(navBar, { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power1.out" });
+    if (reducedMotionQuery.matches) return;
+
+    menuTimeline
+      .fromTo(
+        navBar.querySelectorAll(".header__links-container li"),
+        { y: 12, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.6, stagger: 0.05, ease: "power2.out" },
+        0.15,
+      )
+      .fromTo(
+        navBar.querySelector(".header__details-container"),
+        { opacity: 0 },
+        { opacity: 1, duration: 0.5, ease: "power1.out" },
+        0.3,
+      );
+  }
+
+  async function closeMenu(immediate = false) {
+    const navBar = document.querySelector(".header__nav");
+    if (!navBar?.open) return;
+
+    const { gsap } = await import("gsap");
+    const finish = () => {
+      navBar.close();
+      gsap.set(navBar, { clearProps: "opacity" });
+      document.querySelector(".header__hamburger-btn").setAttribute("aria-expanded", "false");
+      document.documentElement.classList.remove("no-scroll");
+    };
+
+    menuTimeline?.kill();
+    if (immediate) {
+      finish();
+      return;
+    }
+
+    menuTimeline = gsap.timeline({ onComplete: finish }).to(navBar, { opacity: 0, duration: 0.3, ease: "power1.in" });
+  }
+
+  function activateHamburgerMenu() {
+    const hamburgerBtn = document.querySelector(".header__hamburger-btn");
+    const navBar = document.querySelector(".header__nav");
+
+    if (hamburgerBtn.dataset.initialized === "true") return;
+    hamburgerBtn.dataset.initialized = "true";
+
+    document.documentElement.classList.remove("no-scroll");
+
+    hamburgerBtn.addEventListener("click", openMenu);
+    navBar.querySelector(".header__close-btn").addEventListener("click", () => closeMenu());
+    navBar.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      closeMenu();
+    });
+    navBar.addEventListener("close", () => hamburgerBtn.focus());
+  }
+
+  function updateActiveNavLink() {
+    const navBarLinks = document.querySelectorAll(".header__nav ul a");
+    const currentPath = normalizePath(window.location.pathname);
+
+    navBarLinks.forEach((link) => {
+      const isActive = normalizePath(new URL(link.href).pathname) === currentPath;
+
+      if (isActive) {
+        link.setAttribute("aria-current", "page");
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    });
+  }
+</script>

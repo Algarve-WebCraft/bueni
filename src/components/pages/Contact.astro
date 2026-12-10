@@ -1,0 +1,140 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Hero from "../Hero.astro";
+import TodayLine from "../TodayLine.astro";
+import WeekHours from "../WeekHours.astro";
+import Socials from "../Socials.astro";
+import { business } from "../../data/business.js";
+import heroImage from "../../assets/images/contact-bg.jpg";
+
+const { copy } = Astro.props;
+---
+
+<BaseLayout bodyClass="contact" pageTitle={copy.meta.title} pageDescription={copy.meta.description}>
+  <Hero image={heroImage} title={copy.hero.title} overlay={0.6} />
+
+  <section id="skip-link" class="visit-section cmp-main-section" aria-labelledby="hours-heading contact-heading">
+    <div class="wrapper visit__grid" data-animate-group data-animate-start="top 85%" data-animate-stagger="0.12">
+      <div class="visit__hours-container" data-animate="fade-in">
+        <h2 id="hours-heading" class="cmp-main-heading">
+          {copy.hoursHeading}
+        </h2>
+        <TodayLine class="visit__today">{copy.hoursSentence}</TodayLine>
+        <WeekHours />
+      </div>
+
+      <div class="visit__contact-container" data-animate="fade-in">
+        <h2 id="contact-heading" class="cmp-main-heading">
+          {copy.contactHeading}
+        </h2>
+        <a class="visit__phone" href={business.phoneHref}>
+          {business.phone}
+        </a>
+        <a class="visit__email" href={business.emailHref}>
+          {business.email}
+        </a>
+        <Socials class="visit__socials" />
+      </div>
+    </div>
+  </section>
+
+  <section class="map-section" aria-label={copy.mapLabel}>
+    <div class="wrapper" data-animate-group data-animate-start="top 85%" data-animate-stagger="0.12">
+      <iframe
+        data-animate="fade-in"
+        title={copy.mapTitle}
+        src={copy.mapEmbed}
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        allowfullscreen
+      ></iframe>
+      <a class="map__link" href={copy.mapLink} target="_blank" rel="noopener noreferrer">
+        {copy.mapLinkText}
+        <span class="visually-hidden"> {copy.newTab}</span>
+      </a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .visit-section {
+    .visit__grid {
+      display: grid;
+      gap: 4rem;
+
+      @media (width > 62.5rem) {
+        grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+        column-gap: clamp(3rem, 6vw, 6rem);
+        align-items: start;
+      }
+    }
+
+    .visit__today {
+      margin-bottom: 2rem;
+      font-style: italic;
+    }
+
+    .visit__contact-container {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.75rem;
+
+      @media (width > 62.5rem) {
+        padding-top: 0.5rem;
+        padding-left: clamp(2rem, 4vw, 3.5rem);
+        border-left: 1px solid rgb(30 26 23 / 0.12);
+      }
+
+      a:hover {
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+        text-decoration-thickness: 1px;
+      }
+    }
+
+    .visit__phone {
+      font-size: clamp(var(--fs-24), 2vw + 1rem, var(--fs-36));
+      line-height: var(--lh-110);
+      color: var(--clr-cobalt-20);
+      white-space: nowrap;
+    }
+
+    .visit__socials {
+      margin-top: 1.25rem;
+      margin-left: -0.25rem;
+      color: var(--clr-cobalt-20);
+    }
+
+    .visit__email {
+      font-size: var(--fs-20);
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .map-section {
+    padding-bottom: clamp(4rem, 7vw + 1rem, 8rem);
+
+    iframe {
+      display: block;
+      width: 100%;
+      aspect-ratio: 21 / 9;
+      min-height: 22rem;
+      border: 0;
+      filter: grayscale(0.85) contrast(1.05);
+    }
+
+    .map__link {
+      display: inline-block;
+      margin-top: 1rem;
+      color: var(--clr-cobalt-20);
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.25em;
+
+      &:hover {
+        text-decoration-thickness: 2px;
+      }
+    }
+  }
+</style>

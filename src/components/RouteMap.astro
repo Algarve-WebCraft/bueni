@@ -1,0 +1,140 @@
+---
+import { stops } from "../data/westwardMap.js";
+
+const { viewBox, places, pastLegs = [], leg, wide = false } = Astro.props;
+const [, , width] = viewBox.split(" ").map(Number);
+const desktopSpan = wide ? width : width * 2;
+
+function legPath([from, to]) {
+  const [x1, y1] = stops[from];
+  const [x2, y2] = stops[to];
+  const lift = Math.hypot(x2 - x1, y2 - y1) * 0.22;
+  return `M${x1} ${y1}Q${(x1 + x2) / 2} ${(y1 + y2) / 2 - lift} ${x2} ${y2}`;
+}
+---
+
+<svg
+  class:list={["route-map", { "route-map--wide": wide }]}
+  viewBox={viewBox}
+  preserveAspectRatio="xMidYMid meet"
+  aria-hidden="true"
+  focusable="false"
+  style={`--desktop-unit: ${desktopSpan / 1200}; --phone-unit: ${width / 380}`}
+>
+  <use href="#westward-graticule" class="route-map__graticule"></use>
+  <use href="#westward-borders" class="route-map__borders"></use>
+  <use href="#westward-coast" class="route-map__coast"></use>
+  {pastLegs.map((pastLeg) => (
+    <path class="route-map__leg route-map__leg--past" d={legPath(pastLeg)} />
+  ))}
+  {leg && <path class="route-map__leg route-map__leg--current" d={legPath(leg)} pathLength="1" data-route-leg />}
+  {places.map((place) => (
+    <g
+      class:list={[
+        "route-map__stop-block",
+        { "is-current": place.current, "is-label-left": place.labelLeft, "is-label-below": place.labelBelow },
+      ]}
+    >
+      <circle cx={stops[place.key][0]} cy={stops[place.key][1]} />
+      <text x={stops[place.key][0]} y={stops[place.key][1]}>
+        {place.name}
+      </text>
+    </g>
+  ))}
+</svg>
+
+<style>
+  .route-map {
+    --unit: var(--phone-unit);
+
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 1;
+    border-block: 1px solid rgb(30 26 23 / 0.12);
+
+    @media (width > 47.5rem) {
+      --unit: var(--desktop-unit);
+
+      aspect-ratio: 4 / 1;
+    }
+
+    &.route-map--wide {
+      @media (width > 47.5rem) {
+        aspect-ratio: 2.6 / 1;
+      }
+    }
+
+    .route-map__graticule {
+      fill: none;
+      stroke: rgb(30 26 23 / 0.08);
+    }
+
+    .route-map__coast {
+      fill: none;
+      stroke: rgb(30 26 23 / 0.25);
+      stroke-linejoin: round;
+    }
+
+    .route-map__borders {
+      fill: none;
+      stroke: rgb(30 26 23 / 0.12);
+      stroke-dasharray: 3 2;
+      stroke-linejoin: round;
+    }
+
+    .route-map__leg {
+      fill: none;
+      stroke-linecap: round;
+      stroke-width: calc(2.5 * var(--unit));
+
+      &.route-map__leg--past {
+        stroke: rgb(30 26 23 / 0.4);
+        stroke-width: calc(1.5 * var(--unit));
+      }
+
+      &.route-map__leg--current {
+        stroke: var(--clr-cobalt-20);
+        stroke-dasharray: 1;
+      }
+    }
+
+    .route-map__stop-block {
+      circle {
+        r: calc(4 * var(--unit));
+        fill: var(--clr-ash-10);
+        stroke: var(--clr-cobalt-20);
+        stroke-width: calc(1.5 * var(--unit));
+      }
+
+      text {
+        font-family: var(--ff-cinzel);
+        font-size: calc(15px * var(--unit));
+        font-weight: var(--fw-semibold);
+        letter-spacing: var(--ls-pos-4);
+        fill: var(--clr-ink-10);
+        translate: calc(13px * var(--unit)) calc(5px * var(--unit));
+      }
+
+      &.is-label-below text {
+        text-anchor: middle;
+        translate: 0 calc(20px * var(--unit));
+      }
+
+      &.is-label-left text {
+        text-anchor: end;
+        translate: calc(-13px * var(--unit)) calc(5px * var(--unit));
+      }
+
+      &.is-current {
+        circle {
+          fill: var(--clr-cobalt-20);
+        }
+
+        text {
+          fill: var(--clr-cobalt-20);
+        }
+      }
+    }
+  }
+</style>

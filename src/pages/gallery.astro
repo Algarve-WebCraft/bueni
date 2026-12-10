@@ -1,0 +1,44 @@
+---
+import Gallery from "../components/pages/Gallery.astro";
+
+const copy = {
+  meta: {
+    title: "Gallery | Bueni Restaurant",
+    description:
+      "Explore the atmosphere, dishes, and dining experience at Bueni through a collection of photos from our restaurant in Lagos.",
+  },
+  hero: { title: "Gallery" },
+  heading: "Captured Moments",
+  lead: "A closer look at the craft behind the cuisine. Step inside our world and explore the moments that shape who we are.",
+  alts: {
+    9: "Meat being turned over the flames",
+    27: "Flames rising through the grill",
+    20: "Meat on the wood-fired grill over glowing coals",
+    7: "Fish grilling over the coals",
+    3: "Sliced steak on a wooden board with sauces",
+    2: "Grilled octopus with peppers and salad",
+    4: "Mixed grill on a round board",
+    26: "Grilled chicken with sliced potatoes and green peppers",
+    13: "Flatbreads with tomato and basil on wooden boards",
+    8: "Flatbreads carried out on boards",
+    22: "Flatbreads on long boards at the pass",
+    18: "A plated dish on slate at the pass",
+    16: "A plate of salad with bread",
+    24: "Two plates of dessert with strawberries",
+    19: "A cocktail with a lime wedge on the counter",
+    5: "A corner table with flowers and painted plates on the red wall",
+    23: "The arched window into the kitchen",
+    17: "A long table under the pendant lamps",
+    28: "A full dining room with the kitchen window behind",
+    1: "A table set by the window with checked curtains",
+    21: "A mirror above a table with a candle and wine",
+    14: "Wine and glasses on a table by the red wall",
+    6: "A cured sausage hanging by a copper lamp",
+    11: "Guests at dinner under the pendant lamps",
+    12: "Friends talking at a table, in black and white",
+    25: "Guests eating, in black and white",
+  },
+};
+---
+
+<Gallery copy={copy} />

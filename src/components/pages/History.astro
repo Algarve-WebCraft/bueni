@@ -1,0 +1,251 @@
+---
+import { Image } from "astro:assets";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Hero from "../Hero.astro";
+import RouteMap from "../RouteMap.astro";
+import { coastline, borders, graticule } from "../../data/westwardMap.js";
+import heroImage from "../../assets/images/history-bg.jpeg";
+import articleImage from "../../assets/images/article-screenshot.png";
+
+const { copy } = Astro.props;
+const { places } = copy;
+
+const chapters = [
+  {
+    key: "moldova",
+    map: {
+      viewBox: "430 -5 260 130",
+      places: [{ key: "moldova", name: places.moldova, labelLeft: true, current: true }],
+    },
+  },
+  {
+    key: "timisoara",
+    map: {
+      viewBox: "440 17 220 110",
+      places: [
+        { key: "moldova", name: places.moldova, labelLeft: true },
+        { key: "timisoara", name: places.timisoara, current: true },
+      ],
+      leg: ["moldova", "timisoara"],
+    },
+  },
+  {
+    key: "venice",
+    map: {
+      viewBox: "308 28 240 120",
+      places: [
+        { key: "timisoara", name: places.timisoara, labelLeft: true },
+        { key: "venice", name: places.venice, current: true },
+      ],
+      pastLegs: [["moldova", "timisoara"]],
+      leg: ["timisoara", "venice"],
+    },
+  },
+  {
+    key: "lagos",
+    map: {
+      viewBox: "0 20 654 252",
+      wide: true,
+      places: [
+        { key: "moldova", name: places.moldova, labelLeft: true },
+        { key: "timisoara", name: places.timisoara, labelBelow: true },
+        { key: "venice", name: places.venice, labelLeft: true },
+        { key: "lagos", name: places.lagos, current: true },
+      ],
+      pastLegs: [
+        ["moldova", "timisoara"],
+        ["timisoara", "venice"],
+      ],
+      leg: ["venice", "lagos"],
+    },
+  },
+];
+---
+
+<BaseLayout bodyClass="history" pageTitle={copy.meta.title} pageDescription={copy.meta.description}>
+  <Hero image={heroImage} title={copy.hero.title} overlay={0.5} />
+
+  <svg class="westward__defs" aria-hidden="true" focusable="false">
+    <defs>
+      <path id="westward-borders" d={borders} vector-effect="non-scaling-stroke"></path>
+      <path id="westward-coast" d={coastline} vector-effect="non-scaling-stroke"></path>
+      <path id="westward-graticule" d={graticule} vector-effect="non-scaling-stroke"></path>
+    </defs>
+  </svg>
+
+  <section id="skip-link" class="westward-section cmp-main-section" aria-labelledby="westward-heading">
+    <div class="wrapper">
+      <div data-animate-group data-animate-start="top 85%">
+        <h2 id="westward-heading" class="cmp-main-heading" data-animate="fade-in">
+          {copy.heading}
+        </h2>
+      </div>
+
+      <ol class="westward__chapters-container">
+        {chapters.map((chapter) => {
+          const text = copy.chapters[chapter.key];
+          return (
+            <li class="westward__chapter-block" data-westward-strip>
+              <RouteMap {...chapter.map} />
+
+              <div class="westward__chapter-grid">
+                <h3>{places[chapter.key]}</h3>
+
+                <div
+                  class="westward__text-container"
+                  data-animate-group
+                  data-animate-start="top 85%"
+                  data-animate-stagger="0.12"
+                >
+                  {text.body && <p data-animate="fade-in">{text.body}</p>}
+                  <blockquote data-animate="fade-in">
+                    <p>{text.quote}</p>
+                    {text.source && <footer>{text.source}</footer>}
+                  </blockquote>
+                </div>
+              </div>
+
+              {chapter.key === "lagos" && (
+                <div class="westward__article-container">
+                  <div class="westward__clipping-block" data-westward-clipping>
+                    <div class="westward__clipping-paper">
+                      <Image
+                        src={articleImage}
+                        alt={copy.article.alt}
+                        format="webp"
+                        layout="constrained"
+                        width={720}
+                        sizes="22.5rem"
+                      />
+                    </div>
+                  </div>
+
+                  <div class="westward__article-text-container">
+                    <p>
+                      {copy.article.textBefore}
+                      <em>{copy.article.title}</em>
+                      {copy.article.textAfter}
+                    </p>
+                    <a class="cmp-main-btn" href={copy.article.href} target="_blank" rel="noopener noreferrer">
+                      {copy.article.button}
+                      <span class="visually-hidden"> {copy.article.newTab}</span>
+                    </a>
+                  </div>
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  </section>
+
+  <script>
+    import "@scripts/westward.js";
+  </script>
+</BaseLayout>
+
+<style>
+  .westward__defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+  }
+
+  .westward-section {
+    h2 {
+      margin-bottom: clamp(2.5rem, 5vw, 4rem);
+    }
+
+    .westward__chapters-container {
+      display: grid;
+      gap: clamp(4rem, 8vw, 7rem);
+    }
+
+    .westward__chapter-grid {
+      display: grid;
+      gap: 1.25rem;
+      margin-top: clamp(1.75rem, 3vw, 2.75rem);
+
+      @media (width > 80rem) {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 60ch);
+        column-gap: 4rem;
+        align-items: start;
+      }
+
+      h3 {
+        font-family: var(--ff-cinzel);
+        font-size: clamp(var(--fs-40), 5vw, var(--fs-72));
+        font-weight: var(--fw-medium);
+        line-height: var(--lh-100);
+        color: var(--clr-cobalt-20);
+      }
+    }
+
+    .westward__text-container {
+      max-width: 60ch;
+
+      blockquote {
+        margin-top: 1.5rem;
+        font-style: italic;
+        font-size: clamp(var(--fs-24), 1.5vw + 1rem, var(--fs-32));
+        line-height: var(--lh-135);
+
+        &:first-child {
+          margin-top: 0;
+        }
+
+        footer {
+          margin-top: 0.75rem;
+          font-family: var(--ff-cinzel);
+          font-style: normal;
+          font-size: var(--fs-15);
+          font-weight: var(--fw-medium);
+          letter-spacing: var(--ls-pos-4);
+          color: var(--clr-smoke-10);
+        }
+      }
+    }
+
+    .westward__article-container {
+      display: grid;
+      gap: 2.5rem;
+      margin-top: clamp(2.5rem, 5vw, 4rem);
+
+      @media (width > 47.5rem) {
+        grid-template-columns: 22.5rem minmax(0, 60ch);
+        justify-content: end;
+        align-items: center;
+        column-gap: clamp(2.5rem, 5vw, 4rem);
+      }
+
+      a {
+        margin-top: 1.75rem;
+      }
+    }
+
+    .westward__clipping-block {
+      max-width: 22.5rem;
+      filter: drop-shadow(0 1px 1px rgb(30 26 23 / 0.13)) drop-shadow(0 6px 8px rgb(30 26 23 / 0.16))
+        drop-shadow(0 22px 26px rgb(30 26 23 / 0.3));
+    }
+
+    .westward__clipping-paper {
+      rotate: -1deg;
+      padding: 0.75rem;
+      background-color: var(--clr-paper-10);
+      background-image: var(--grain);
+      mask:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='8'%3E%3Cpath d='M0 8V4L3 2.2L6 4.8L9 1.2L12 3.8L15 1.8L18 4.6L21 1L24 3.4V8Z'/%3E%3C/svg%3E")
+          top left / 24px 8px repeat-x,
+        linear-gradient(#000 0 0) 0 7.5px / 100% calc(100% - 7.5px) no-repeat;
+
+      img {
+        width: 100%;
+        aspect-ratio: 897 / 585;
+        object-position: top;
+      }
+    }
+  }
+</style>
