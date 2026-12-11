@@ -13,6 +13,9 @@ export default defineConfig({
     locales: ["en"],
     routing: { prefixDefaultLocale: false },
   },
+  image: {
+    breakpoints: [240, 320, 480, 640, 750, 828, 1080, 1280, 1668, 2048, 2560],
+  },
   fonts: [
     {
       provider: fontProviders.google(),

@@ -16,7 +16,7 @@ const navPages = ["home", "history", "gallery", "contact"];
 
   <div class="wrapper wrapper--wide footer__content-container">
     <a class="footer__logo" href={getLocalizedPath(locale, "home")} aria-label={t("nav.home")}>
-      <img src="/assets/logos/business-full-logo.webp" alt="" width="715" height="825" loading="lazy" />
+      <img src="/assets/logos/business-full-logo.webp" alt="" width="640" height="738" loading="lazy" />
     </a>
 
     <div class="footer__links-container">
@@ -43,9 +43,15 @@ const navPages = ["home", "history", "gallery", "contact"];
       <p>
         &copy; {year} {t("footer.copyright")}
       </p>
-      <a class="footer__credit" href="https://algarvewebcraft.com" rel="nofollow" aria-label="Algarve WebCraft">
-        <span aria-hidden="true">{t("footer.credit")}</span>
-        <img src="/assets/logos/algarve-webcraft-logo.webp" alt="" width="22" height="22" loading="lazy" />
+      <a class="footer__credit" href="https://algarvewebcraft.com" rel="nofollow">
+        <span>{t("footer.credit")}</span>{" "}
+        <img
+          src="/assets/logos/algarve-webcraft-logo.webp"
+          alt="Algarve WebCraft"
+          width="22"
+          height="22"
+          loading="lazy"
+        />
       </a>
     </div>
   </div>
